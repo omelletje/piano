@@ -237,3 +237,4 @@ input[type=range]{width:100%;height:44px;accent-color:var(--t);margin:0}input[ty
 .tk.krap b{display:none}.tk.krap .c{z-index:1}.tk.krap .c b{display:block;font-size:13px;padding-bottom:9px}.tk.heel{height:clamp(104px,20vh,220px)}.okt .zacht[hidden]{display:none}@media(max-width:429px){.okt:not(.alles) span{display:none}}
 @media(max-height:520px) and (min-width:560px){.tk.heel{height:36vh}}
 .tk.krap [data-p="108"] b{display:none!important}
+.tipk .opsl{margin-top:2px}@media(min-width:560px){.opslk{display:flex;align-items:center;justify-content:space-between;gap:20px}.opslk .kn{margin:0;flex:none}}

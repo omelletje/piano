@@ -31,9 +31,9 @@ export function uitleg() {
 }
 // kaartje op de start: eerst het beginscherm, later een herinnering aan de reservekopie
 const DAG = 864e5;
-export function kaartje(open) {
+export function kaartje(open, slaOp) {
   const i = Bewaar.inst, nu = Date.now(), maak = (t, o, k, doe, later) => { const e = mk('section', { className: 'tipk' }, mk('div', {}, mk('b', { textContent: t }), mk('p', { textContent: o })), mk('div', { className: 'kn' }, mk('button', { className: 'knop vol', textContent: k, onclick: doe }), mk('button', { className: 'knop', textContent: 'Later', onclick: () => { later(); e.remove(); } }))); return e; };
   if (!alsApp() && (iOS || matchMedia('(pointer:coarse)').matches) && nu > (i.schermLater || 0)) return maak('Zet de app op je beginscherm', iOS ? 'Safari kan je voortgang wissen als je een week niet oefent. Op je beginscherm blijft hij staan, en werkt hij zonder internet.' : 'Dan werkt hij zonder internet en blijft je voortgang staan.', 'Zo doe je dat', () => open('scherm'), () => Bewaar.zetInst({ schermLater: nu + 7 * DAG }));
-  const dagen = Object.keys(Bewaar.voortgang.dagen?.d || {}).length; if (dagen >= 5 && nu - (i.kopieOp || 0) > 30 * DAG && nu > (i.kopieLater || 0)) return maak('Maak een reservekopie', i.kopieOp ? 'De laatste is meer dan een maand oud.' : 'Je voortgang staat alleen op dit toestel. Een kopie past in één bestand.', 'Maak een kopie', () => open('kopie'), () => Bewaar.zetInst({ kopieLater: nu + 14 * DAG }));
+  const dagen = Object.keys(Bewaar.voortgang.dagen?.d || {}).length; if (dagen >= 2 && nu - (i.kopieOp || 0) > 7 * DAG && nu > (i.kopieLater || 0)) { const e = maak('Sla je voortgang op', i.kopieOp ? 'Je laatste extra kopie is meer dan een week oud.' : 'De app bewaart alles zelf, maar alleen op dit toestel. Met een extra kopie raak je niets kwijt.', 'Opslaan', async () => { const r = await slaOp(); if (r) e.replaceChildren(mk('b', { textContent: r })); }, () => Bewaar.zetInst({ kopieLater: nu + 3 * DAG })); return e; }
   return null;
 }
