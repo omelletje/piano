@@ -1,0 +1,17 @@
+{
+  "name": "Piano leren",
+  "short_name": "Piano leren",
+  "description": "Piano leren met vallende balken, bladmuziek en handen die de vingers tonen.",
+  "lang": "nl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111316",
+  "theme_color": "#111316",
+  "icons": [
+    { "src": "beeld/pictogram-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "beeld/pictogram-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "beeld/pictogram-512-vol.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

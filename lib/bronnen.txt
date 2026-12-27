@@ -1,0 +1,51 @@
+VexFlow (MIT), three.js (MIT), Basic Pitch van Spotify (Apache-2.0), TensorFlow.js (Apache-2.0), WebXR Input Profiles generic-hand (MIT), Instrument Sans (OFL 1.1, zie ins-licentie.txt), Salamander Grand Piano van Alexander Holm (CC BY 3.0).
+Complete stukken: Mutopia Project (mutopiaproject.org), omgezet naar het formaat van deze app; stukken onder CC-BY-SA blijven onder die licentie.
+Für Elise: gezet door Stelios Samelis, CC0-1.0
+Mondscheinsonate, deel 1: gezet door Stewart Holmes, Creative Commons Attribution-ShareAlike 2.5
+Pathétique, deel 2: gezet door Chris Sawer, CC0-1.0
+Gymnopédie nr. 1: gezet door Evin Robertson, CC0-1.0
+Gymnopédie nr. 2: gezet door Evin Robertson, CC0-1.0
+Gymnopédie nr. 3: gezet door Evin Robertson, CC0-1.0
+Gnossienne nr. 1: gezet door Knute Snortum, CC-BY-SA-4.0
+Gnossienne nr. 3: gezet door Frédéric Duperray, CC-BY-SA-4.0
+Nocturne opus 9 nr. 2: gezet door Renato Biolcati Rinaldi, CC-BY-SA-4.0
+Nocturne in e klein: gezet door Benjamin D. Esham, CC-BY-SA-4.0
+Prelude in e klein: gezet door Magnus Lewis-Smith, CC0-1.0
+Prelude in A: gezet door Magnus Lewis-Smith, CC0-1.0
+Regendruppelprelude: gezet door Magnus Lewis-Smith, CC0-1.0
+Prelude in c klein: gezet door Magnus Lewis-Smith, CC0-1.0
+Minutenwals: gezet door Magnus Lewis-Smith, CC0-1.0
+Wals in b klein: gezet door Roland Goretzki, CC0-1.0
+Fantaisie-impromptu: gezet door Guy D. Lederfein, CC0-1.0
+Clair de lune: gezet door Keith OHara, CC0-1.0
+Arabesque nr. 1: gezet door Keith OHara, CC0-1.0
+Prelude in C: gezet door Tobias Erbsland, CC0-1.0
+Prelude in c klein: gezet door Davide Castellone, CC0-1.0
+Inventie nr. 1: gezet door jeff covey, CC-BY-SA-4.0
+Inventie nr. 4: gezet door Allen Garvin, CC0-1.0
+Menuet in G: gezet door Allen Garvin, CC0-1.0
+Menuet in g klein: gezet door Allen Garvin, CC0-1.0
+Musette in D: gezet door Allen Garvin, CC0-1.0
+Rondo alla turca: gezet door Rune Zedeler and Chris Sawer, CC0-1.0
+Sonate in C, deel 1: gezet door Alejandro Sierra, CC-BY-SA-4.0
+Sonate in C, deel 2: gezet door Alejandro Sierra, CC-BY-SA-4.0
+Van vreemde landen en mensen: gezet door Ying-Chun Liu, CC0-1.0
+Träumerei: gezet door Ying-Chun Liu, CC0-1.0
+Melodie: gezet door Philippe Hézaine, CC-BY-SA-4.0
+De vrolijke boer: gezet door Philippe Hézaine, CC-BY-SA-4.0
+The Entertainer: gezet door Chris Sawer, CC0-1.0
+Maple Leaf Rag: gezet door Chris Sawer, CC0-1.0
+La candeur: gezet door Bas Wassink, CC0-1.0
+Arabesque: gezet door Bas Wassink, CC0-1.0
+Pastorale: gezet door Bas Wassink, CC0-1.0
+In de hal van de bergkoning: gezet door Coyau, CC0-1.0
+Wals in As: gezet door Brian D. Rude, CC0-1.0
+Consolation nr. 3: gezet door Ryan Prince, CC-BY-4.0
+Sonatine in C: gezet door Brian D. Rude, CC0-1.0
+Oud Frans liedje: gezet door David McNamara, CC0-1.0
+Januari, bij de haard: gezet door Till Rettig, CC0-1.0
+Greensleeves: gezet door Steve Dunlop, CC0-1.0
+Adeste fideles: gezet door Steve Dunlop, CC0-1.0
+Prelude in cis klein: gezet door Petro Kostandy, CC-BY-SA-4.0
+Sonate in G, menuet: gezet door Stelios Samelis, CC0-1.0
+Canon in D (bewerkt voor piano): gezet door Michael Fischer v. Mollard, CC-BY-4.0
