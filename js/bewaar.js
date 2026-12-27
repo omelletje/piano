@@ -19,7 +19,7 @@ export const Bewaar = {
   lied(id) { const l = this.liedjes[id]; return l ? { id, titel: l.titel, maker: l.maker, bron: l.bron, octaafOnzeker: l.octaafOnzeker, ...pakUit(l.data) } : null; },
   // geeft terug of het gelukt is
   zetLied(l) { const d = this.liedjes[l.id] = { titel: l.titel, maker: l.maker || '', bron: l.bron || '', octaafOnzeker: !!l.octaafOnzeker, data: pak(l), gew: Date.now(), gemaakt: this.liedjes[l.id]?.gemaakt || Date.now() }; this.vast(); return this.stuur('liedjes', l.id, d); },
-  weg(id) { delete this.liedjes[id]; delete this.voortgang[id]; schrijf('voortgang', this.voortgang); this.stuur('liedjes', id, null); this.stuur('voortgang', id, null); },
+  weg(id, houd) { delete this.liedjes[id]; if (houd) { this.stuur('liedjes', id, null); return; } delete this.voortgang[id]; schrijf('voortgang', this.voortgang); this.stuur('liedjes', id, null); this.stuur('voortgang', id, null); },
   zetVoortgang(id, o) { this.voortgang[id] = { ...(this.voortgang[id] || {}), ...o, gew: Date.now() }; schrijf('voortgang', this.voortgang); this.vast(); this.later('voortgang/' + id); },
   later(k) { this.vuil.add(k); clearTimeout(this.vt); this.vt = setTimeout(() => this.spoel(), 1500); },
   spoel() { if (!this.db || !this.vuil.size) return; const l = [...this.vuil]; this.vuil.clear(); return doe('readwrite', s => { for (const k of l) { const w = k === 'inst' ? this.inst : this.voortgang[k.slice(10)]; if (w) s.put(w, k); } }).catch(() => l.forEach(k => this.vuil.add(k))); },

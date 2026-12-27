@@ -3,14 +3,15 @@ export class Klank {
   constructor() { this.buf = new Map(); this.zacht = new Map(); this.stem = new Set(); this.raw = new Map(); this.laadt = null; }
   start() { // moet vanuit een tik van de gebruiker komen
     if (this.ctx?.state === 'closed') this.ctx = null;
-    if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C({ latencyHint: 'interactive' }); const c = this.ctx, k = c.createDynamicsCompressor(), na = c.createGain(); k.threshold.value = -9; k.knee.value = 8; k.ratio.value = 14; k.attack.value = .002; k.release.value = .16; na.gain.value = .72; this.uit = c.createGain(); this.uit.gain.value = this.sterkte; this.uit.connect(k); k.connect(na).connect(c.destination);
+    if (this.ctx && this.ctx.state !== 'running' && this.dood > 1) { this.ctx.onstatechange = null; this.ctx.close().catch(() => {}); this.ctx = null; this.stem.clear(); this.net = []; this.ped = undefined; this.nieuw?.(); } // na een telefoontje blijft het geluid soms hangen
+    if (!this.ctx) { this.dood = 0; const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C({ latencyHint: 'interactive' }); const c = this.ctx; c.onstatechange = () => { if (this.ctx === c) this.wissel?.(c.state); }; const k = c.createDynamicsCompressor(), na = c.createGain(); k.threshold.value = -9; k.knee.value = 8; k.ratio.value = 14; k.attack.value = .002; k.release.value = .16; na.gain.value = .72; this.uit = c.createGain(); this.uit.gain.value = this.sterkte; this.uit.connect(k); k.connect(na).connect(c.destination);
       // zachte zaalklank: korte, donker uitstervende galm
       try { const n = Math.round(c.sampleRate * 1.5), ir = c.createBuffer(2, n, c.sampleRate); for (let q = 0; q < 2; q++) { const d = ir.getChannelData(q); let y = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate, a = .5 * Math.exp(-t * 1.6) + .06; y += a * ((Math.random() * 2 - 1) - y); d[i] = t < .012 ? 0 : y * Math.exp(-t * 4.4); } } const zaal = c.createConvolver(), nat = c.createGain(); zaal.buffer = ir; nat.gain.value = .22; this.uit.connect(zaal).connect(nat).connect(k); this.nat = nat; } catch {}
       this.laad(); }
     try { if (navigator.audioSession) navigator.audioSession.type = this.mic ? 'play-and-record' : 'playback'; } catch {}
     // een stil geluidje via een gewone speler: zo klinkt de piano op een iPhone ook als het belknopje op stil staat
     if (!this.mic) { if (!this.el) { this.el = document.createElement('audio'); this.el.src = 'lib/stil.mp3'; this.el.loop = true; this.el.setAttribute('playsinline', ''); } this.el.play().catch(() => {}); } else this.rust();
-    return this.ctx.state === 'running' ? Promise.resolve() : Promise.race([this.ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+    if (this.ctx.state === 'running') { this.dood = 0; return Promise.resolve(); } const c = this.ctx; return Promise.race([c.resume().catch(() => {}), new Promise(r => setTimeout(r, 1500))]).then(() => { if (this.ctx === c) this.dood = c.state === 'running' ? 0 : this.dood + 1; });
   }
   pedaal(aan) { if (this.nat && this.ped !== aan) { this.ped = aan; this.nat.gain.setTargetAtTime(aan ? .34 : .2, this.ctx.currentTime, .12); } } // open snaren zingen mee
   async klaarMet(ms) { const e = performance.now() + ms; while (this.buf.size < 24 && performance.now() < e) await new Promise(r => setTimeout(r, 60)); } // wacht even op de vleugelopnamen
