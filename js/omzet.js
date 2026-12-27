@@ -28,14 +28,26 @@ function kenmerken(c, A) {
 const kans = x => { const N = OORDEEL; let s = N.d; for (let h = 0; h < N.c.length; h++) { let z = N.b[h]; for (let i = 0; i < x.length; i++) z += (x[i] - N.m[i]) / N.s[i] * N.a[i][h]; s += Math.tanh(z) * N.c[h]; } return 1 / (1 + Math.exp(-s)); };
 const kies = (F, O, A, grens = .5) => { const c = noten(F, O, .2, .14), k = kenmerken(c, A).map(kans); return c.filter((x, i) => k[i] > grens).map(x => ({ s: Math.max(0, tijd(x.i)), e: tijd(x.q), p: x.p, v: Math.min(1, .35 + x.a * .6) })).sort((a, b) => a.s - b.s || a.p - b.p); };
 const laden = {}; const script = u => laden[u] ??= new Promise((ok, nee) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete laden[u]; nee(Error('Een onderdeel kon niet laden. Controleer je internet en probeer het opnieuw.')); }; document.head.append(s); });
-let model = null, sjabloonKlaar = false;
+let sjabloonKlaar = false;
+// het geluid gaat in stukjes van twee seconden naar een paar werkers tegelijk, dan blijft de app ondertussen reageren
+const STUK = 43844, STAP = STUK - 7680, VOOR = 3840;
+function herken(mono, meld) {
+  const n = Math.ceil((mono.length + VOOR) / STAP), tot = Math.floor(mono.length * 86 / 22050), delen = new Array(n), poging = new Uint8Array(n), rij = Array.from({ length: n }, (_, i) => i), W = []; let af = 0, waak = 0;
+  return new Promise((ok, nee) => {
+    const stop = (f, x) => { clearInterval(waak); W.forEach(w => w.terminate()); f(x); }, mis = e => stop(nee, Error('Het herkennen van de noten lukte niet. ' + e)); let laatst = Date.now(); waak = setInterval(() => { if (Date.now() - laatst > 90000) mis('Het duurde te lang. Sluit andere apps en probeer het opnieuw.'); }, 5000);
+    const geef = w => { const i = rij.shift(); w.nr = i; if (i == null) return; const x = new Float32Array(STUK), a = i * STAP - VOOR; x.set(mono.subarray(Math.max(0, a), Math.min(mono.length, a + STUK)), Math.max(0, -a)); w.postMessage({ nr: i, x }, [x.buffer]); };
+    const maak = () => { const w = new Worker('js/omzet-werker.js'); W.push(w); w.onmessage = e => { const { nr, F, O, fout } = e.data; laatst = Date.now(); if (fout) return over(w, fout); delen[nr] = [F, O]; meld(++af / n); if (af < n) return geef(w); const uit = [[], []]; for (const d of delen) for (let j = 0; j < d[0].length && uit[0].length < tot; j += 88) d.forEach((q, z) => uit[z].push(q.subarray(j, j + 88))); stop(ok, uit); }; w.onerror = e => { e.preventDefault?.(); over(w, e.message || ''); }; geef(w); };
+    // valt een werker om (te weinig geheugen), dan nemen de andere het over
+    const over = (w, f) => { const i = w.nr; w.terminate(); W.splice(W.indexOf(w), 1); if (i == null) return; if (++poging[i] > 2) return mis(f); rij.unshift(i); const vrij = W.find(q => q.nr == null); if (vrij) geef(vrij); else if (!W.length) maak(); };
+    for (let q = Math.min(n, 4, Math.max(2, (navigator.hardwareConcurrency || 3) - 1)); q--;) maak();
+  });
+}
 async function geluid(bestand, meld) { // Blob -> noten met tijden
   meld('Geluid inlezen', .02); const ab = await bestand.arrayBuffer(); let a;
   try { a = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(ab); } catch { throw Error('Ik kan het geluid in dit bestand niet lezen. Probeer mp3, m4a of wav.'); }
   if (a.duration > 900) throw Error('Dit bestand duurt langer dan 15 minuten. Knip het eerst korter.');
   const len = a.length, mono = new Float32Array(len); for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < len; i++) mono[i] += d[i] / a.numberOfChannels; } let mx = 0; for (const v of mono) mx = Math.max(mx, Math.abs(v)); if (mx < .002) throw Error('Dit bestand is (bijna) stil.'); for (let i = 0; i < len; i++) mono[i] *= .8 / mx;
-  meld('Herkenning laden', .04); await script('lib/basicpitch.js'); await script('lib/basicpitch-gewichten.js'); model ??= await BP.maak(BPMODEL, BPGEWICHT);
-  const F = [], O = []; await model.evaluateModel(mono, (f, o) => { F.push(...f); O.push(...o); }, p => meld('Noten herkennen', .06 + p * .7));
+  meld('Herkenning laden', .04); const [F, O] = await herken(mono, p => meld('Noten herkennen', .06 + p * .7));
   if (!sjabloonKlaar) { await script('lib/oordeel.js'); await script('lib/sjablonen.js'); Luister.laadSjablonen(SJABLONEN); sjabloonKlaar = true; }
   const A = await Luister.activaties(mono, 22050, 256, p => meld('Noten controleren', .76 + p * .22));
   return kies(F, O, A);
@@ -91,6 +103,6 @@ async function film(bestand, meld) {
     return { noten: goed.map(({ kl, ...n }) => n).sort((a, b) => a.s - b.s || a.p - b.p), kleurH, zeker: kl.zeker, snelheid: V };
   } finally { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }
 }
-return { film, vindKlavier, noten, kenmerken, kies, kans, geluid, tijd, script };
+return { herken, film, vindKlavier, noten, kenmerken, kies, kans, geluid, tijd, script };
 })();
 if (typeof module !== 'undefined') module.exports = Omzet;
