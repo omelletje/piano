@@ -7,7 +7,7 @@
 </head><body>
 <main id="pagina"></main>
 <nav aria-label="Hoofdmenu"><a href="#start"><svg class="i" aria-hidden="true"><use href="#i-start"/></svg>Start</a><a href="#bibliotheek"><svg class="i" aria-hidden="true"><use href="#i-stuk"/></svg>Stukken</a><a href="#trainen"><svg class="i" aria-hidden="true"><use href="#i-train"/></svg>Leren</a><a href="#voortgang"><svg class="i" aria-hidden="true"><use href="#i-vg"/></svg>Voortgang</a><a href="#instellingen"><svg class="i" aria-hidden="true"><use href="#i-meer"/></svg>Meer</a></nav><div id="toast" role="status"></div>
-<div id="app" hidden>
+<div id="app" class="spelend" hidden>
 <header>
  <button class="ik" id="b-weg" aria-label="Terug"><svg class="i" aria-hidden="true"><use href="#i-links"/></svg></button><button id="titelknop" aria-label="Instellingen van dit stuk"><span id="titel"></span><small id="maatnr"></small></button>
  <button class="ik zet" id="b-blad" aria-label="Notenbalk" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-blad"/></svg><small>Noten</small></button>
@@ -24,6 +24,7 @@
  <div id="knop"><button class="vijf" id="terug" aria-label="5 seconden terug"><svg class="i" aria-hidden="true"><use href="#i-terug"/></svg><b>5</b></button><button id="speel" aria-label="Start"><svg aria-hidden="true"><use href="#i-speel"/></svg></button><button class="vijf" id="vooruit" aria-label="5 seconden vooruit"><svg class="i" aria-hidden="true"><use href="#i-vooruit"/></svg><b>5</b></button></div>
 <div id="lusrij" inert role="group" aria-label="Welk stukje herhaalt"><button id="l-min" aria-label="Een maat eerder"><svg class="i" aria-hidden="true"><use href="#i-links"/></svg></button><span><small>maat</small><b id="l-tekst"></b></span><button id="l-plus" aria-label="Een maat later"><svg class="i" aria-hidden="true"><use href="#i-rechts"/></svg></button><div id="l-n" role="group" aria-label="Hoe lang"><button data-n="1"><b>1</b><small>maat</small></button><button data-n="2"><b>2</b><small>maten</small></button><button data-n="4"><b>4</b><small>maten</small></button><button data-n="8"><b>8</b><small>maten</small></button></div><button id="l-klaar">Klaar</button></div>
  <button id="tempo" aria-label="Tempo">100%</button>
+ <button id="b-keuze" aria-expanded="false" aria-controls="bed"><svg class="i" aria-hidden="true"><use href="#i-onder"/></svg><small>Keuzes</small></button>
  <div class="seg" id="modus" role="group" aria-label="Manier van oefenen"><button data-v="luister" aria-pressed="true">Voorspelen</button><button data-v="wacht" aria-pressed="false">Wacht op mij<i id="mic" hidden><svg class="i" aria-hidden="true"><use href="#i-micuit"/></svg></i></button><button data-v="mee" aria-pressed="false">Meespelen</button></div>
 </div>
 <div id="bel" aria-hidden="true"><b></b><small></small></div><div id="hint"></div><div id="melding" role="status"></div>

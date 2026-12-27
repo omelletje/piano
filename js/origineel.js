@@ -14,6 +14,8 @@ export const Origineel = {
   lijn(x, a, b) { const P = this.punten; let i = 1; while (i < P.length - 1 && P[i][a] < x) i++; const p = P[i - 1], q = P[i]; return p[b] + (x - p[a]) * (q[b] - p[b]) / (q[a] - p[a] || 1); },
   sec(tik) { return this.lijn(tik, 0, 1); }, tik(sec) { return this.lijn(sec, 1, 0); },
   speel(sec, snel, vol) { const e = this.el; e.volume = Math.min(1, vol); e.playbackRate = e.defaultPlaybackRate = Math.max(.25, Math.min(2, snel)); if (Math.abs(e.currentTime - sec) > .04) e.currentTime = Math.max(0, sec); if (e.paused) { this.wil = performance.now(); e.play().catch(() => { this.klaar = false; }); } },
+  // binnen de tik van de gebruiker even aanzetten, dan mag het geluid na het aftellen vanzelf starten
+  ontgrendel() { const e = this.el; if (e?.paused) { e.play().catch(() => {}); e.pause(); } },
   pauze() { if (this.el && !this.el.paused) this.el.pause(); },
   get loopt() { const e = this.el; return !!e && !e.paused && !e.seeking && e.readyState > 2; }, get uit() { const e = this.el; return !e || e.ended; }
 };

@@ -45,9 +45,10 @@ function zetBeeld(doos, b) { // een noot, een hand, een ritme of een tekening
 }
 export function les(id) {
   const L = AL.find(x => x.id === id); if (!L) return ga('route'); const n = L.s.length, s = Tr.scherm(L.t, '', 'route'); let nr = 0, taak = null, fout = 0, stopT = null, kl = '';
-  const k = new Tr.Toetsen(s.kl, { van: 60, tot: 72, namen: A.inst.trnamen !== false, neer: p => speel(p) }); s.kn.append(Tr.namenKnop(() => k), Tr.micKnop(p => { k.licht(p, 'zwak', 200); speel(p); }));
+  const k = new Tr.Toetsen(s.kl, { van: 60, tot: 72, namen: A.inst.trnamen !== false, neer: p => speel(p) }); s.kn.append(Tr.namenKnop(() => k), Tr.micKnop(p => { k.licht(p, 'zwak', 200); speel(p, 'mic'); }));
   const st = Tr.stippen(n), beeld = mk('div'), kop = mk('h2'), tekst = mk('p', { className: 'lestekst' }), vak = mk('div', { className: 'lesvak' }), hulp = mk('p', { className: 'spelh', role: 'status' }), knop = mk('div', { className: 'lesk' }), blok = mk('div', { className: 'lesblok' }, beeld, mk('div', { className: 'lesin' }, kop, tekst, vak, hulp)); s.veld.classList.add('lesveld'); s.veld.append(st, blok, knop);
   const verder = (t = nr === n - 1 ? 'Klaar' : 'Verder', wit = true) => { const v = mk('button', { className: 'zacht' + (wit ? ' wit' : ''), textContent: t, onclick: () => stap(nr + 1) }); knop.replaceChildren(nr ? mk('button', { className: 'zacht', textContent: 'Vorige', onclick: () => stap(nr - 1) }) : '', v); return v; };
+  let zelf = false; // speelde je zelf in deze les, dan gaat hij vanzelf verder
   const goed = () => { st.zet(nr, 'ja'); const v = verder(); Tr.feest(v, 8); v.focus({ preventScroll: true }); hulp.scrollIntoView({ block: 'nearest' }); };
   const stop = () => { stopT?.(); stopT = null; };
   function stap(i) {
@@ -56,14 +57,19 @@ export function les(id) {
     for (const p of x.licht?.r || []) k.licht(p, 'r'); for (const p of x.licht?.l || []) k.licht(p, 'l'); for (const p in x.v || {}) k.vinger(+p, x.v[p]);
     if (x.hoor) { const b = mk('button', { className: 'zacht hoork', onclick: () => { stop(); metGeluid(() => { if (nr !== i) return; b.classList.add('aan'); const h = laatHoren(x.hoor, 96, x.o ? null : ([p, d]) => { for (const q of [].concat(p)) if (q) k.licht(q, q < 60 ? 'l' : 'r', Math.max(160, d * 560)); }); const t = klok(() => b.classList.remove('aan'), h.duur * 1000); stopT = () => { clearTimeout(t); h.stop(); b.classList.remove('aan'); }; }); } }, ik('klank'), 'Luister'); vak.append(b); }
     if (x.o) { const v = mk('div', { className: 'antw' }, ...x.o.map((t, q) => mk('button', { textContent: t, onclick: e => { if (v.dataset.af) return; const b = e.currentTarget; if (q === x.g) { v.dataset.af = 1; b.classList.add('goed'); hulp.textContent = x.uit; A.klank.start(); A.klank.noot(72, 0, .5, .5); A.klank.noot(76, A.klank.nu + .09, .7, .5); goed(); } else { fout++; b.classList.add('fout'); b.disabled = true; hulp.textContent = 'Dat is het niet. Probeer een ander antwoord.'; } } }))); vak.append(v); verder(null || 'Overslaan', false); }
-    else if (x.doe) { taak = { x, pap, j: 0, in_: new Set(), mis: 0 }; if (x.b?.n && x.b.n.length !== x.doe.length) taak.pap = null; wacht(); verder('Overslaan', false); }
+    else if (x.doe) { taak = { x, pap, j: 0, in_: new Set(), op: new Set(), mis: 0 }; vak.append(Tr.waar(...r)); if (x.b?.n && x.b.n.length !== x.doe.length) taak.pap = null; wacht(); verder('Overslaan', false); }
     else if (x.tik) tikstap(x, i); else { st.zet(i, 'nu'); verder(); }
   }
   const doel = () => [].concat(taak.x.doe[taak.j]), wacht = () => { const d = doel(), n = taak.x.doe.length; A.hoor(d); hulp.textContent = n > 1 ? `${taak.j} van ${n}` : ''; if (!taak.x.blind || taak.mis > 1) for (const p of d) k.licht(p, p < 60 ? 'l' : 'r'); };
-  function speel(p) {
-    s.bezig(); if (!taak) return; const d = doel(); if (taak.in_.has(p)) return;
-    if (!d.includes(p)) { fout++; taak.mis++; k.licht(p, 'fout', 380); hulp.textContent = taak.x.blind && taak.mis > 1 ? 'De goede toets licht op.' : `Dat is de ${A.naam(p)}. Kijk nog eens.`; if (taak.mis > 1) klok(() => taak && wacht(), 420); return; }
-    taak.in_.add(p); k.licht(p, 'goed', 420); if (taak.in_.size < d.length) return; taak.pap?.zet(taak.j, 'ok'); taak.j++; taak.in_ = new Set(); taak.mis = 0; if (taak.j >= taak.x.doe.length) { taak = null; A.hoor(null); hulp.textContent = ['Dat klinkt goed.', 'Precies zo.', 'Gelukt.', 'Mooi.'][nr % 4]; goed(); } else { const mijn = taak; klok(() => taak === mijn && wacht(), 130); }
+  // elk octaaf telt. Vraagt de les om twee verschillende C's, dan moeten het wel twee verschillende toetsen zijn
+  function speel(p, van) {
+    s.bezig(); if (!taak) return; const d = doel(), nu = performance.now(); if (taak.op.has(p)) return;
+    if (van === 'mic' && taak.v && p !== taak.v.p && Tr.zelfde(p, taak.v.p) && nu - taak.v.t < 180) return; // de boventoon van dezelfde aanslag
+    const vrij = d.filter(q => !taak.in_.has(q)), e = vrij.includes(p) ? p : vrij.find(q => Tr.zelfde(p, q));
+    if (e == null && d.some(q => Tr.zelfde(p, q))) return;
+    if (e == null) { fout++; taak.mis++; k.licht(p, 'fout', 380); hulp.textContent = taak.x.blind && taak.mis > 1 ? 'De goede toets licht op.' : `Dat is de ${A.naam(p)}. Kijk nog eens.`; if (taak.mis > 1) klok(() => taak && wacht(), 420); return; }
+    if (taak.v && taak.v.e !== e && Tr.zelfde(taak.v.e, e) && taak.v.p === p) { hulp.textContent = `Dat is dezelfde ${A.naam(p)}. Zoek er nog een.`; return; }
+    taak.v = { p, e, t: nu }; taak.op.add(p); taak.in_.add(e); k.licht(e, 'goed', 420); if (taak.in_.size < d.length) return; taak.pap?.zet(taak.j, 'ok'); taak.j++; taak.in_ = new Set(); taak.op = new Set(); taak.mis = 0; if (taak.j >= taak.x.doe.length) { taak = null; A.hoor(null); hulp.textContent = ['Dat klinkt goed.', 'Precies zo.', 'Gelukt.', 'Mooi.'][nr % 4]; goed(); zelf = true; if (A.inst.vanzelf !== false) { const i = nr; klok(() => { if (nr === i && !taak) stap(i + 1); }, 1700); } } else { const mijn = taak; klok(() => taak === mijn && wacht(), 130); }
   }
   function tikstap(x, i) { // vier tikken vooraf, dan jij
     const tel = 60 / (x.bpm || 76), som = x.tik.reduce((a, b) => a + Math.abs(b), 0) / 4, slag = []; { let t = 0; for (const d of x.tik) { if (d > 0) slag.push(t); t += Math.abs(d) / 4; } }
@@ -75,7 +81,7 @@ export function les(id) {
   }
   function klaar() {
     stop(); const nieuw = !af(id); klaarZet(id); const v = AL[AL.findIndex(x => x.id === id) + 1], hfd = nieuw && AL.filter(x => x.h === L.h).every(x => af(x.id)), oef = L.oef ? () => ga(L.oef) : L.stuk ? () => { A.kiesStuk(L.stuk); ga('lied'); } : null;
-    s.veld.classList.remove('lesveld'); Tr.uitslag(s, { pc: fout < 3 ? 96 : 80, prent: hfd ? ROUTE[L.h].p : null, groot: hfd ? 'Hoofdstuk af' : 'Gelukt', kop: L.z, zin: hfd ? `Je hebt alle lessen van ${ROUTE[L.h].t.toLowerCase()} gedaan.` : oef ? L.stuk ? 'Dit past er goed bij: speel het in een echt stuk.' : 'Wil je dit vaker doen? Er is een oefening voor.' : 'Morgen nog een keer herhalen en het blijft hangen.', hoofd: v ? { t: 'Volgende les', o: v.t, f: () => ga('les/' + v.id) } : { t: 'Naar de stukken', f: () => ga('bibliotheek') }, door: oef, doorT: L.stuk ? 'Speel het stuk' : 'Oefening', weer: () => { Tr.sluit(); les(id); }, terug: 'trainen' }); s.el.querySelector('.groot')?.classList.add('woord');
+    s.veld.classList.remove('lesveld'); Tr.uitslag(s, { pc: fout < 3 ? 96 : 80, prent: hfd ? ROUTE[L.h].p : null, groot: hfd ? 'Hoofdstuk af' : 'Gelukt', kop: L.z, zin: hfd ? `Je hebt alle lessen van ${ROUTE[L.h].t.toLowerCase()} gedaan.` : oef ? L.stuk ? 'Dit past er goed bij: speel het in een echt stuk.' : 'Wil je dit vaker doen? Er is een oefening voor.' : 'Morgen nog een keer herhalen en het blijft hangen.', hoofd: v ? { t: 'Volgende les', o: v.t, f: () => ga('les/' + v.id) } : { t: 'Naar de stukken', f: () => ga('bibliotheek') }, door: oef, doorT: L.stuk ? 'Speel het stuk' : 'Oefening', vanzelf: zelf && !!v, weer: () => { Tr.sluit(); les(id); }, terug: 'trainen' }); s.el.querySelector('.groot')?.classList.add('woord');
   }
   stap(0); Tr.proef.les = { get taak() { return taak; }, get nr() { return nr; }, get stap() { return L.s[nr]; }, speel, tik: () => tikstap.tik?.(), slag: () => tikstap.slag?.() };
 }
