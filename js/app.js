@@ -149,6 +149,7 @@ async function wakker(aan) {
   if (!wv) { wv = mk('video', { src: 'lib/wakker.mp4', loop: true, muted: true, playsInline: true, style: 'position:fixed;width:1px;height:1px;opacity:.01;pointer-events:none' }); wv.setAttribute('playsinline', ''); D.body.append(wv); } wv.play().catch(() => {});
 }
 function wakStand() { const wil = !D.hidden && (S.speelt || imp.bezig || !!luisterUit || D.body.classList.contains('metspel') && performance.now() - leef < 3e5); if (wil !== wAan || wil && !wl && !(wv && !wv.paused)) wakker(wil); }
+if (navigator.standalone) addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 150)); // na het toetsenbord kan een iPhone de app verschoven laten staan
 addEventListener('pointerdown', () => { leef = performance.now(); }, true); setInterval(wakStand, 4000);
 
 /* ---------- jouw spel: microfoon, scherm, kabel, toetsenbord ---------- */
