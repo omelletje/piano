@@ -33,7 +33,7 @@ const mx = [...tel].sort((a, b) => a - b)[Math.floor(n * .95)] || 1, ruw = [...t
   }
   // kR en kL: per maat of je die hand al kent. rood: maten om terug te halen. vak: het stukje dat nu aan de beurt is
   function kaart(l, { w = 346, h = 44, kR, kL, rood = [], vak, plek = false } = {}) {
-    const d = punten(l), { X } = plaats(d, w, h), id = 'k' + nr++, breuk = k => { const m = d.ms[k]; return [X(m.t), X(m.t + m.len)]; };
+    w = Math.max(80, w); const d = punten(l), { X } = plaats(d, w, h), id = 'k' + nr++, breuk = k => { const m = d.ms[k]; return [X(m.t), X(m.t + m.len)]; };
     // fel is wat je met die hand al kent, een rood streepje is om terug te halen
     const n = d.ms.length, x0 = X(d.a), x1 = X(d.b), hh = h - 17, y = Math.round(hh * .56), aant = Math.max(8, Math.floor((x1 - x0) / 4.5)), g = golf(l, aant), pas = (x1 - x0) / aant, st = [1, 2, 4, 5, 10, 20, 25, 50, 100].find(q => q / n * (x1 - x0) >= 46) || n, tx = (i, x, a) => `<text x="${f(x)}" y="${h - 1}" text-anchor="${a}" font-size="13" fill="currentColor" opacity=".78">${i}</text>`;
     let s = ''; for (let i = 0; i < aant; i++) { const m = g.maat[i], x = f(x0 + i * pas + .7), a = Math.max(1.5, g.r[i] * (y - 2)), b = Math.max(1.5, g.l[i] * (hh - y - 2)); s += `<rect x="${x}" y="${f(y - .7 - a)}" width="${f(pas - 1.4)}" height="${f(a)}" rx="1.4" style="fill:var(--R)" opacity="${kR?.[m] ? 1 : .42}"/><rect x="${x}" y="${y + .7}" width="${f(pas - 1.4)}" height="${f(b)}" rx="1.4" style="fill:var(--L)" opacity="${kL?.[m] ? 1 : .42}"/>`; }
